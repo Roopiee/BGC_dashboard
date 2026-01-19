@@ -29,8 +29,14 @@ export interface NetworkDetails {
   ip: string;
   location: string;
   city: string;
+  state?: string;
   country: string;
+  countryCode?: string;
+  continent?: string;
+  latitude?: number;
+  longitude?: number;
   isp: string;
+  organization?: string;
   timezone: string;
   privacy: {
     status: 'CLEAN' | 'RISK';
@@ -51,6 +57,10 @@ export interface DeviceInfo {
     os: string;
     browser: string;
     isp: string;
+    organization?: string;
+    city?: string;
+    state?: string;
+    country?: string;
     timezone: string;
     distanceMatch: boolean;
     privacy: {

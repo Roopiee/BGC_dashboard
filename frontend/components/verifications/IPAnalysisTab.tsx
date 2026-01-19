@@ -19,17 +19,41 @@ export function IPAnalysisTab({ data }: { data: VerificationDetail }) {
         <div className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div>
-               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">IP Location</p>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">IP Address</p>
                <p className="mt-1 text-sm font-medium text-gray-900">{network.ip}</p>
                <p className="text-xs text-gray-500">({network.location})</p>
             </div>
             <div>
-               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">IP City</p>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">City / State</p>
                <p className="mt-1 text-sm font-medium text-gray-900">{network.city}</p>
+               <p className="text-xs text-gray-500">{network.state || 'N/A'}</p>
             </div>
              <div>
-               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">IP Country</p>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Country / Continent</p>
                <p className="mt-1 text-sm font-medium text-gray-900">{network.country}</p>
+               <p className="text-xs text-gray-500">{network.continent || 'N/A'}</p>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-100 pt-6 grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">ISP</p>
+               <p className="mt-1 text-sm font-medium text-gray-900">{network.isp}</p>
+            </div>
+            <div>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Organization</p>
+               <p className="mt-1 text-sm font-medium text-gray-900">{network.organization || network.isp}</p>
+            </div>
+            <div>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Timezone</p>
+               <p className="mt-1 text-sm font-medium text-gray-900">{network.timezone}</p>
+            </div>
+            <div>
+               <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Coordinates</p>
+               <p className="mt-1 text-sm font-medium text-gray-900">
+                 {network.latitude?.toFixed(4) || '0.0000'}, {network.longitude?.toFixed(4) || '0.0000'}
+               </p>
+               <p className="text-xs text-gray-500">Lat, Long</p>
             </div>
           </div>
 
@@ -37,14 +61,22 @@ export function IPAnalysisTab({ data }: { data: VerificationDetail }) {
             {/* Privacy Detection */}
             <div>
                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">Privacy Detection</p>
-               <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 px-3 py-2 rounded-lg border border-green-100 w-fit">
+               <div className={cn(
+                 "flex items-center gap-2 text-sm px-3 py-2 rounded-lg border w-fit",
+                 network.privacy.status === 'CLEAN' 
+                   ? "text-green-700 bg-green-50 border-green-100" 
+                   : "text-orange-700 bg-orange-50 border-orange-100"
+               )}>
                  <CheckCircle2 size={16} />
-                 <span className="font-medium">Status: No risks detected</span>
+                 <span className="font-medium">
+                   Status: {network.privacy.status === 'CLEAN' ? 'No risks detected' : 'Risks detected'}
+                 </span>
                </div>
                <div className="mt-4 flex flex-wrap gap-2">
                   <span className={cn("px-2 py-1 rounded text-xs border", !network.privacy.vpn ? "bg-gray-50 text-gray-500 border-gray-200" : "bg-red-50 text-red-700 border-red-200")}>VPN</span>
                   <span className={cn("px-2 py-1 rounded text-xs border", !network.privacy.tor ? "bg-gray-50 text-gray-500 border-gray-200" : "bg-red-50 text-red-700 border-red-200")}>Tor</span>
                   <span className={cn("px-2 py-1 rounded text-xs border", !network.privacy.proxy ? "bg-gray-50 text-gray-500 border-gray-200" : "bg-red-50 text-red-700 border-red-200")}>Proxy</span>
+                  <span className={cn("px-2 py-1 rounded text-xs border", !network.privacy.dataCenter ? "bg-gray-50 text-gray-500 border-gray-200" : "bg-orange-50 text-orange-700 border-orange-200")}>Data Center</span>
                </div>
             </div>
 

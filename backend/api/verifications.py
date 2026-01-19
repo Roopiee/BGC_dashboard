@@ -7,6 +7,7 @@ from backend.schemas.verification import (
     DocumentImages, DocumentDetails, LivenessInfo, FaceMatchInfo, PrivacyInfo
 )
 from backend.services.store import db
+from backend.services.ipgeolocation import enrich_ip_data
 
 router = APIRouter()
 
@@ -83,22 +84,7 @@ async def ingest_verification(
             ip="49.37.170.8",
             location="Bengaluru, India"
         ),
-        network=NetworkDetails(
-            ip="49.37.170.8",
-            location="Bengaluru, Karnataka, India",
-            city="Bengaluru",
-            country="India",
-            isp="Bharti Airtel Ltd.",
-            timezone="Asia/Kolkata",
-            privacy=PrivacyInfo(
-                status="CLEAN",
-                vpn=False,
-                tor=False,
-                proxy=False,
-                dataCenter=False
-            ),
-            distanceFromDoc=783.64
-        ),
+        network=None,  # Will be populated below with enriched data
         devices=[], # Can be populated if provided in ingest
         warnings=[],
         documents=DocumentImages(
@@ -122,6 +108,34 @@ async def ingest_verification(
             status="MATCH"
         ),
         events=[]
+    )
+
+    # Enrich IP data using ipgeolocation service
+    ip_address = new_verification.device.ip
+    enriched_ip = enrich_ip_data(ip_address)
+    
+    # Update network details with enriched data
+    new_verification.network = NetworkDetails(
+        ip=enriched_ip["ip"],
+        location=f"{enriched_ip['city']}, {enriched_ip['state']}, {enriched_ip['country']}",
+        city=enriched_ip["city"],
+        state=enriched_ip["state"],
+        country=enriched_ip["country"],
+        countryCode=enriched_ip["country_code"],
+        continent=enriched_ip["continent"],
+        latitude=enriched_ip["latitude"],
+        longitude=enriched_ip["longitude"],
+        isp=enriched_ip["isp"],
+        organization=enriched_ip["organization"],
+        timezone=enriched_ip["timezone"],
+        privacy=PrivacyInfo(
+            status="RISK" if (enriched_ip["is_vpn"] or enriched_ip["is_tor"] or enriched_ip["is_proxy"]) else "CLEAN",
+            vpn=enriched_ip["is_vpn"],
+            tor=enriched_ip["is_tor"],
+            proxy=enriched_ip["is_proxy"],
+            dataCenter=enriched_ip["is_datacenter"]
+        ),
+        distanceFromDoc=0.0  # Can be calculated if document location is available
     )
 
     db.add_verification(new_verification)

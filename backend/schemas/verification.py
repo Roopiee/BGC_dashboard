@@ -81,8 +81,14 @@ class NetworkDetails(BaseModel):
     ip: str
     location: str
     city: str
+    state: Optional[str] = "Unknown"
     country: str
+    countryCode: Optional[str] = "XX"
+    continent: Optional[str] = "Unknown"
+    latitude: Optional[float] = 0.0
+    longitude: Optional[float] = 0.0
     isp: str
+    organization: Optional[str] = None
     timezone: str
     privacy: PrivacyInfo
     distanceFromDoc: float
@@ -96,6 +102,10 @@ class DeviceItem(BaseModel):
     os: str
     browser: str
     isp: str
+    organization: Optional[str] = None
+    city: Optional[str] = "Unknown"
+    state: Optional[str] = "Unknown"
+    country: Optional[str] = "Unknown"
     timezone: str
     distanceMatch: bool
     privacy: Dict[str, bool]
